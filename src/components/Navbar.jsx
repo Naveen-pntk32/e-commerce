@@ -1,12 +1,15 @@
 import React from 'react';
 
-const Navbar = ({ cartCount }) => {
+const Navbar = ({ cartCount, onToggleCart }) => {
   return (
-    <nav className="bg-blue-600 text-white shadow-md px-6 py-4 flex justify-between items-center">
+    <nav className="bg-sage text-charcoal shadow-md px-6 py-4 flex justify-between items-center sticky top-0 z-30">
       <h1 className="text-2xl font-bold tracking-wide">🛒 Sahara</h1>
-      <div className="bg-blue-800 px-4 py-2 rounded-full font-semibold">
-        🛍️ Cart: <span className="text-yellow-300">{cartCount}</span> items
-      </div>
+      <button
+        onClick={onToggleCart}
+        className="bg-charcoal hover:bg-black text-white px-4 py-2 rounded-full font-semibold transition cursor-pointer shadow-sm"
+      >
+        🛍️ Cart: <span className="text-sage">{cartCount}</span> items
+      </button>
     </nav>
   );
 };

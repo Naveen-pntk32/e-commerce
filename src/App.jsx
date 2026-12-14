@@ -1,71 +1,99 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 import Navbar from './components/Navbar';
 import AddProductForm from './components/AddProduct';
 import ProductCard from './components/ProductCard';
 import CartSidebar from './components/Cart';
 
-const INITIAL_PRODUCTS = [
-  {
-    id: 1,
-    name: 'Wireless Headphones',
-    price: 2499,
-    imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80'
-  },
-  {
-    id: 2,
-    name: 'Smart Watch',
-    price: 3999,
-    imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80'
-  },
-  {
-    id: 3,
-    name: 'Mechanical Keyboard',
-    price: 4500,
-    imageUrl: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400&q=80'
-  }
-];
-
 function App() {
-  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [isCartOpen, setIsCartOpen] = useState(true); // Overlay Cart-ஐ திறக்க/மூட
 
-  // 1. Add Product (Future-la inga axios.post varum)
-  const handleAddProduct = (newProduct) => {
-    setProducts([...products, newProduct]);
+  const API_URL = 'https://dummyjson.com/products';
+
+  // 1. GET Request: 10 Products மட்டும் எடுக்க (?limit=10)
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await axios.get(`${API_URL}?limit=10`);
+        setProducts(response.data.products);
+        setLoading(false);
+      } catch (error) {
+        console.error('Error fetching products:', error);
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  // 2. POST Request: புது Product சேர்க்க
+  const handleAddProduct = async (newProduct) => {
+    try {
+      const response = await axios.post(`${API_URL}/add`, {
+        title: newProduct.name,
+        price: newProduct.price,
+        thumbnail: newProduct.imageUrl
+      });
+
+      setProducts([response.data, ...products]);
+    } catch (error) {
+      console.error('Error adding product:', error);
+    }
   };
 
-  // 2. Delete Product (Future-la inga axios.delete varum)
-  const handleDeleteProduct = (id) => {
-    const updatedProducts = products.filter((product) => product.id !== id);
-    setProducts(updatedProducts);
+  // 3. DELETE Request: Product நீக்க
+  const handleDeleteProduct = async (id) => {
+    try {
+      await axios.delete(`${API_URL}/${id}`);
+      const updatedProducts = products.filter((product) => product.id !== id);
+      setProducts(updatedProducts);
+    } catch (error) {
+      console.error('Error deleting product:', error);
+    }
   };
 
-  // 3. Add to Cart
+  // Cart Functions
   const handleAddToCart = (product) => {
     setCart([...cart, product]);
+    setIsCartOpen(true); // பொருள் சேர்த்தவுடன் Cart Overlay தெரியும்
   };
 
-  // 4. Remove from Cart
   const handleRemoveFromCart = (indexToRemove) => {
     setCart(cart.filter((_, index) => index !== indexToRemove));
   };
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      {/* Top Navbar */}
-      <Navbar cartCount={cart.length} />
+    <div className="min-h-screen bg-gray-100 relative">
+      <Navbar
+        cartCount={cart.length}
+        onToggleCart={() => setIsCartOpen(!isCartOpen)}
+      />
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Admin Add Product Section */}
+      {/* Overlay Cart Sidebar (Products மேலே மிதக்கும்) */}
+      {isCartOpen && (
+        <CartSidebar
+          cart={cart}
+          onRemoveFromCart={handleRemoveFromCart}
+          onClose={() => setIsCartOpen(false)}
+        />
+      )}
+
+      {/* Full Width Container (மார்ஜின் ஸ்பேஸ் குறைக்கப்பட்டு முழு திரையையும் நிரப்பும்) */}
+      <div className="w-full px-6 py-8">
         <AddProductForm onAddProduct={handleAddProduct} />
 
-        {/* Main Content: Left Products Grid, Right Cart Sidebar */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          
-          {/* Products List (3 columns width) */}
-          <div className="lg:col-span-3">
-            <h2 className="text-xl font-bold text-gray-800 mb-4">Available Products</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <div>
+          <h2 className="text-xl font-bold text-charcoal mb-4">
+            Available Products ({products.length})
+          </h2>
+
+          {loading ? (
+            <p className="text-charcoal font-semibold">Loading products from API...</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
               {products.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -75,13 +103,7 @@ function App() {
                 />
               ))}
             </div>
-          </div>
-
-          {/* Cart Sidebar (1 column width) */}
-          <div className="lg:col-span-1">
-            <CartSidebar cart={cart} onRemoveFromCart={handleRemoveFromCart} />
-          </div>
-
+          )}
         </div>
       </div>
     </div>
