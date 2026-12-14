@@ -9,11 +9,10 @@ function App() {
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isCartOpen, setIsCartOpen] = useState(true); // Overlay Cart-ஐ திறக்க/மூட
+  const [isCartOpen, setIsCartOpen] = useState(true); 
 
   const API_URL = 'https://dummyjson.com/products';
 
-  // 1. GET Request: 10 Products மட்டும் எடுக்க (?limit=10)
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -29,7 +28,6 @@ function App() {
     fetchProducts();
   }, []);
 
-  // 2. POST Request: புது Product சேர்க்க
   const handleAddProduct = async (newProduct) => {
     try {
       const response = await axios.post(`${API_URL}/add`, {
@@ -44,7 +42,6 @@ function App() {
     }
   };
 
-  // 3. DELETE Request: Product நீக்க
   const handleDeleteProduct = async (id) => {
     try {
       await axios.delete(`${API_URL}/${id}`);
@@ -55,10 +52,9 @@ function App() {
     }
   };
 
-  // Cart Functions
   const handleAddToCart = (product) => {
     setCart([...cart, product]);
-    setIsCartOpen(true); // பொருள் சேர்த்தவுடன் Cart Overlay தெரியும்
+    setIsCartOpen(true); 
   };
 
   const handleRemoveFromCart = (indexToRemove) => {
@@ -72,7 +68,6 @@ function App() {
         onToggleCart={() => setIsCartOpen(!isCartOpen)}
       />
 
-      {/* Overlay Cart Sidebar (Products மேலே மிதக்கும்) */}
       {isCartOpen && (
         <CartSidebar
           cart={cart}
@@ -81,7 +76,6 @@ function App() {
         />
       )}
 
-      {/* Full Width Container (மார்ஜின் ஸ்பேஸ் குறைக்கப்பட்டு முழு திரையையும் நிரப்பும்) */}
       <div className="w-full px-6 py-8">
         <AddProductForm onAddProduct={handleAddProduct} />
 
